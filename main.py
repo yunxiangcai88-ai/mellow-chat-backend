@@ -51,6 +51,12 @@ app = FastAPI(title="Mellow Chat Backend")
 @app.on_event("startup")
 def on_startup():
     create_db_and_tables()
+    # 预热数据库连接，避免冷启动延迟
+    try:
+        with Session(engine) as session:
+            session.exec(select(Message).limit(1))
+    except Exception:
+        pass
 
 
 # ---------- API ----------
